@@ -6,6 +6,7 @@ import SettingsView from './components/SettingsView';
 import GuideView from './components/GuideView';
 import { useAppContext } from './contexts/AppContext';
 import { GoogleGenAI } from '@google/genai';
+import AssistiveTouch from './components/AssistiveTouch';
 
 const App: React.FC = () => {
     const { selectedLessonId, isSidebarOpen, toggleSidebar, apiKeyStatus, setApiKeyStatus, theme, fontSize, fontWeight } = useAppContext();
@@ -58,9 +59,9 @@ const App: React.FC = () => {
     const renderMainContent = () => {
         switch (view) {
             case 'settings':
-                return <SettingsView />;
+                return <SettingsView setView={setView}/>;
             case 'guide':
-                return <GuideView />;
+                return <GuideView setView={setView}/>;
             case 'learn':
             default:
                 if (selectedLessonId) {
@@ -84,6 +85,7 @@ const App: React.FC = () => {
                     {renderMainContent()}
                 </main>
             </div>
+            <AssistiveTouch />
         </div>
     );
 };

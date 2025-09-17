@@ -2,6 +2,7 @@ export type UILanguage = 'vi' | 'en';
 export type Theme = 'light' | 'dark';
 export type FontSize = 'small' | 'normal' | 'large';
 export type FontWeight = 'light' | 'normal';
+export type View = 'learn' | 'settings' | 'guide';
 
 
 export interface TranslatedText {

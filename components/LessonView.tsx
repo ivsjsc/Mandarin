@@ -21,7 +21,7 @@ function getLocalizedText(textObj: TranslatedText | { en: string[], vi: string[]
 
 
 const LessonView: React.FC<LessonViewProps> = ({ lessonId }) => {
-    const { findLesson, language, isLessonCompleted, toggleLessonComplete, apiKeyStatus } = useAppContext();
+    const { findLesson, language, isLessonCompleted, toggleLessonComplete, apiKeyStatus, toggleSidebar } = useAppContext();
     const [isAIAssistantOpen, setIsAIAssistantOpen] = useState(false);
     const lesson = findLesson(lessonId);
 
@@ -96,8 +96,8 @@ const LessonView: React.FC<LessonViewProps> = ({ lessonId }) => {
         <div className="p-4 sm:p-6 lg:p-8">
              <ViewHeader 
                 title={lessonTitle}
-                // FIX: Corrected the argument type error by accessing the 'zh' property directly instead of passing an invalid language string to getLocalizedText.
                 subtitle={lesson.title.zh}
+                onMenuClick={toggleSidebar}
             >
                 {apiKeyStatus === 'valid' && (
                     <button
@@ -106,7 +106,7 @@ const LessonView: React.FC<LessonViewProps> = ({ lessonId }) => {
                         title={t.aiAssistant}
                     >
                         <SparklesIcon className="h-5 w-5" />
-                        <span>{t.aiAssistant}</span>
+                        <span className="hidden sm:inline">{t.aiAssistant}</span>
                     </button>
                 )}
              </ViewHeader>

@@ -2,16 +2,21 @@ import React, { useRef } from 'react';
 import { useAppContext } from '../contexts/AppContext';
 import ViewHeader from './ViewHeader';
 import { SunIcon, MoonIcon, DownloadIcon, UploadIcon } from './icons/Icons';
-import type { UILanguage, Theme, FontSize, FontWeight, AppState } from '../types';
+import type { UILanguage, Theme, FontSize, FontWeight, AppState, View } from '../types';
 
-const SettingsView: React.FC = () => {
+interface SettingsViewProps {
+  setView: (view: View) => void;
+}
+
+const SettingsView: React.FC<SettingsViewProps> = ({ setView }) => {
     const { 
         language, setLanguage, 
         theme, setTheme,
         fontSize, setFontSize,
         fontWeight, setFontWeight,
         apiKeyStatus, 
-        restoreState
+        restoreState,
+        toggleSidebar
     } = useAppContext();
     const fileInputRef = useRef<HTMLInputElement>(null);
     
@@ -152,7 +157,7 @@ const SettingsView: React.FC = () => {
     
     return (
         <div className="p-4 sm:p-6 lg:p-8">
-            <ViewHeader title={t.title} subtitle={t.subtitle} />
+            <ViewHeader title={t.title} subtitle={t.subtitle} onMenuClick={toggleSidebar}/>
 
             <div className="max-w-4xl mx-auto mt-6 grid grid-cols-1 gap-8">
                 <SettingSection title={t.appearanceTitle}>

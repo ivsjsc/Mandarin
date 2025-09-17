@@ -2,9 +2,14 @@ import React from 'react';
 import { useAppContext } from '../contexts/AppContext';
 import ViewHeader from './ViewHeader';
 import { ShareIcon, DotsVerticalIcon } from './icons/Icons';
+import type { View } from '../types';
 
-const GuideView: React.FC = () => {
-    const { language } = useAppContext();
+interface GuideViewProps {
+  setView: (view: View) => void;
+}
+
+const GuideView: React.FC<GuideViewProps> = ({ setView }) => {
+    const { language, toggleSidebar } = useAppContext();
 
     const translations = {
         vi: {
@@ -35,6 +40,13 @@ const GuideView: React.FC = () => {
             androidStep2: "2. Nhấn vào biểu tượng ba chấm (",
             androidStep3: ") ở góc trên bên phải.",
             androidStep4: "3. Chọn 'Cài đặt ứng dụng' (Install app) hoặc 'Thêm vào màn hình chính' (Add to Home screen).",
+            developerTitle: "Thông tin Nhà phát triển",
+            duns: "Mã D-U-N-S",
+            copyright: "© 2025 IVS JSC. Bảo lưu mọi quyền.",
+            developedBy: "Thiết kế và phát triển bởi IVS Celestech, IVS JSC.",
+            contactPhone: "Điện thoại liên hệ",
+            website: "Trang web",
+            email: "Email",
         },
         en: {
             title: "How to Use",
@@ -64,6 +76,13 @@ const GuideView: React.FC = () => {
             androidStep2: "2. Tap the three-dot icon (",
             androidStep3: ") in the top-right corner.",
             androidStep4: "3. Select 'Install app' or 'Add to Home screen'.",
+            developerTitle: "Developer Information",
+            duns: "D-U-N-S Number",
+            copyright: "© 2025 IVS JSC. All rights reserved.",
+            developedBy: "Designed and developed by IVS Celestech, IVS JSC.",
+            contactPhone: "Contact Phone",
+            website: "Website",
+            email: "Email",
         }
     };
     const t = translations[language];
@@ -79,7 +98,7 @@ const GuideView: React.FC = () => {
 
     return (
         <div className="p-4 sm:p-6 lg:p-8">
-            <ViewHeader title={t.title} subtitle={t.subtitle} />
+            <ViewHeader title={t.title} subtitle={t.subtitle} onMenuClick={toggleSidebar} />
             <div className="max-w-4xl mx-auto mt-6 grid grid-cols-1 gap-8">
                 <Section title={t.introTitle}>
                     <p>{t.introText}</p>
@@ -110,6 +129,16 @@ const GuideView: React.FC = () => {
                         <p>{t.androidStep1}</p>
                         <p>{t.androidStep2}<DotsVerticalIcon className="inline-block h-5 w-5 mx-1" />{t.androidStep3}</p>
                         <p>{t.androidStep4}</p>
+                    </div>
+                </Section>
+                <Section title={t.developerTitle}>
+                    <p><strong>{t.duns}:</strong> 646434880</p>
+                    <p>{t.copyright}</p>
+                    <p>{t.developedBy}</p>
+                    <div className="mt-4 border-t pt-4 dark:border-gray-600 space-y-2">
+                        <p><strong>{t.contactPhone}:</strong> 0795 555 789 (Zalo)</p>
+                        <p><strong>{t.website}:</strong> <a href="https://ivsacademy.edu.vn" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">ivsacademy.edu.vn</a></p>
+                        <p><strong>{t.email}:</strong> <a href="mailto:info@ivsacademy.edu.vn" className="text-blue-600 dark:text-blue-400 hover:underline">info@ivsacademy.edu.vn</a></p>
                     </div>
                 </Section>
             </div>
