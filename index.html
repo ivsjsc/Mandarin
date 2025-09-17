@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVS Mandarin Learners</title>
+    
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://aistudiocdn.com/react@^19.1.1",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+        "react/": "https://aistudiocdn.com/react@^19.1.1/",
+        "@google/genai": "https://aistudiocdn.com/@google/genai@^1.20.0"
+      }
+    }
+    </script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏮</text></svg>">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f7f5f2; /* A warmer, paper-like off-white */
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d3c8b4' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .dark body {
+            background-color: #111827;
+             background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234b5563' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+        /* Custom animation for loading dots in AI chat */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-fast, .animate-pulse-medium, .animate-pulse-slow {
+            animation: pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* Faded Background Logo Style */
+        .main-content-bg {
+            position: relative;
+        }
+        .main-content-bg::before {
+            content: '学';
+            font-family: 'KaiTi', serif;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36rem; /* 576px */
+            font-weight: 900;
+            color: #f3f4f6; /* gray-100 for light mode */
+            z-index: 0;
+            pointer-events: none;
+        }
+        .dark .main-content-bg::before {
+            color: #374151; /* gray-700, visible on bg-gray-800 */
+        }
+
+        /* Font Size & Weight Control */
+        html {
+            font-size: 16px; /* This is the 'normal' size */
+        }
+        html.font-size-small { font-size: 14px; }
+        html.font-size-large { font-size: 18px; }
+
+        html.font-weight-light body { font-weight: 300; }
+        html.font-weight-light .font-normal { font-weight: 300 !important; }
+        html.font-weight-light .font-medium { font-weight: 400 !important; }
+        html.font-weight-light .font-semibold { font-weight: 500 !important; }
+        html.font-weight-light .font-bold { font-weight: 600 !important; }
+    </style>
+    <script>
+      // Flash of Unstyled Content (FOUC) Prevention Script
+      // This runs before React mounts to apply theme, font size, and font weight from localStorage.
+      (function() {
+        try {
+          const storedState = localStorage.getItem('ivsMandarinLearnersState');
+          if (storedState) {
+            const state = JSON.parse(storedState);
+            const root = document.documentElement;
+            if (state.theme === 'dark') {
+              root.classList.add('dark');
+            }
+            if (state.fontSize) {
+              root.classList.add(`font-size-${state.fontSize}`);
+            } else {
+              root.classList.add('font-size-normal');
+            }
+            if (state.fontWeight) {
+               root.classList.add(`font-weight-${state.fontWeight}`);
+            }
+          }
+        } catch (e) {
+          console.error('Could not parse state from localStorage', e);
+        }
+      })();
+
+      tailwind.config = {
+        darkMode: 'class', // Enable dark mode based on the 'dark' class
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Poppins', 'sans-serif'],
+            },
+          }
+        }
+      }
+    </script>
+</head>
+<body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
