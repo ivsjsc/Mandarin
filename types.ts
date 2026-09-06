@@ -2,8 +2,24 @@ export type UILanguage = 'vi' | 'en';
 export type Theme = 'light' | 'dark';
 export type FontSize = 'small' | 'normal' | 'large';
 export type FontWeight = 'light' | 'normal';
-export type View = 'learn' | 'settings' | 'guide';
+export type View = 'learn' | 'review' | 'settings' | 'guide';
 
+export type VocabularyStatus = 'NEW' | 'LEARNING' | 'FAMILIAR' | 'MASTERED';
+
+export interface VocabularyProgress {
+  chinese: string;
+  status: VocabularyStatus;
+  lastReviewedAt?: number;
+  correctCount: number;
+  incorrectCount: number;
+}
+
+export interface QuizAttempt {
+  lessonId: number;
+  score: number;
+  totalQuestions: number;
+  completedAt: number;
+}
 
 export interface TranslatedText {
   en: string;
@@ -30,7 +46,7 @@ export interface Activity {
 
 export interface Lesson {
   id: number;
-  day?: number; // Optional day number
+  day?: number;
   title: TranslatedText;
   aims: {
     en: string[];
@@ -52,7 +68,7 @@ export interface HSKLevel {
   level: number;
   title: TranslatedText;
   units: Unit[];
-  finalTest?: any; // Define more strictly if needed
+  finalTest?: any;
 }
 
 export interface Curriculum {
@@ -69,4 +85,10 @@ export interface AppState {
   completedLessons: number[];
   isSidebarOpen: boolean;
   apiKeyStatus: 'unset' | 'valid' | 'invalid';
+  // Enhanced edtech tracking fields
+  vocabularyProgress: Record<string, VocabularyProgress>;
+  streak: number;
+  lastActiveDate: string | null; // YYYY-MM-DD
+  quizAttempts: QuizAttempt[];
+  totalStudyTimeSeconds: number;
 }

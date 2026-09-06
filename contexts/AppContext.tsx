@@ -1,5 +1,5 @@
-import React, { createContext, useContext, ReactNode, useCallback } from 'react';
-import type { UILanguage, AppState, Lesson, Curriculum, Theme, FontSize, FontWeight } from '../types';
+import React, { createContext, useContext, ReactNode, useCallback, useEffect } from 'react';
+import type { UILanguage, AppState, Lesson, Curriculum, Theme, FontSize, FontWeight, VocabularyStatus, VocabularyProgress, QuizAttempt } from '../types';
 import usePersistentState from '../hooks/usePersistentState';
 import curriculumData from '../data/curriculum';
 
@@ -16,6 +16,10 @@ interface AppContextType extends AppState {
   curriculum: Curriculum;
   findLesson: (lessonId: number) => Lesson | undefined;
   setApiKeyStatus: (status: 'unset' | 'valid' | 'invalid') => void;
+  // New edtech progress management helpers
+  updateVocabStatus: (chinese: string, status: VocabularyStatus, isCorrect?: boolean) => void;
+  recordQuizAttempt: (attempt: Omit<QuizAttempt, 'completedAt'>) => void;
+  addStudyTime: (seconds: number) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -32,6 +36,8 @@ const findLessonById = (curriculum: Curriculum, lessonId: number): Lesson | unde
     return undefined;
 };
 
+const getTodayDateString = () => new Date().toISOString().split('T')[0];
+
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [appState, setAppState] = usePersistentState<AppState>('ivsMandarinLearnersState', {
     language: 'vi',
@@ -42,7 +48,48 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     completedLessons: [],
     isSidebarOpen: true,
     apiKeyStatus: 'unset',
+    vocabularyProgress: {},
+    streak: 0,
+    lastActiveDate: null,
+    quizAttempts: [],
+    totalStudyTimeSeconds: 0,
   });
+
+  // Ensure missing fields from older stored states are gracefully backfilled
+  useEffect(() => {
+    const today = getTodayDateString();
+    setAppState(prev => {
+      let streak = prev.streak || 0;
+      let lastActiveDate = prev.lastActiveDate || null;
+
+      if (!lastActiveDate) {
+        streak = 1;
+        lastActiveDate = today;
+      } else if (lastActiveDate !== today) {
+        const lastDate = new Date(lastActiveDate);
+        const currDate = new Date(today);
+        const diffTime = Math.abs(currDate.getTime() - lastDate.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) {
+          streak += 1;
+          lastActiveDate = today;
+        } else if (diffDays > 1) {
+          streak = 1;
+          lastActiveDate = today;
+        }
+      }
+
+      return {
+        ...prev,
+        vocabularyProgress: prev.vocabularyProgress || {},
+        streak,
+        lastActiveDate,
+        quizAttempts: prev.quizAttempts || [],
+        totalStudyTimeSeconds: prev.totalStudyTimeSeconds || 0,
+      };
+    });
+  }, [setAppState]);
 
   const setLanguage = useCallback((language: UILanguage) => {
     setAppState(prev => ({ ...prev, language }));
@@ -70,7 +117,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const toggleLessonComplete = useCallback((lessonId: number) => {
     setAppState(prev => {
-      const completed = new Set(prev.completedLessons);
+      const completed = new Set(prev.completedLessons || []);
       if (completed.has(lessonId)) {
         completed.delete(lessonId);
       } else {
@@ -81,7 +128,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, [setAppState]);
 
   const isLessonCompleted = useCallback((lessonId: number) => {
-    return appState.completedLessons.includes(lessonId);
+    return (appState.completedLessons || []).includes(lessonId);
   }, [appState.completedLessons]);
 
   const toggleSidebar = useCallback(() => {
@@ -96,8 +143,60 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setAppState(prev => ({ ...prev, apiKeyStatus: status }));
   }, [setAppState]);
 
+  const updateVocabStatus = useCallback((chinese: string, status: VocabularyStatus, isCorrect?: boolean) => {
+    setAppState(prev => {
+      const currentVocab = prev.vocabularyProgress?.[chinese] || {
+        chinese,
+        status: 'NEW',
+        correctCount: 0,
+        incorrectCount: 0,
+      };
+
+      const updatedVocab: VocabularyProgress = {
+        ...currentVocab,
+        status,
+        lastReviewedAt: Date.now(),
+        correctCount: currentVocab.correctCount + (isCorrect === true ? 1 : 0),
+        incorrectCount: currentVocab.incorrectCount + (isCorrect === false ? 1 : 0),
+      };
+
+      return {
+        ...prev,
+        vocabularyProgress: {
+          ...prev.vocabularyProgress,
+          [chinese]: updatedVocab,
+        },
+      };
+    });
+  }, [setAppState]);
+
+  const recordQuizAttempt = useCallback((attempt: Omit<QuizAttempt, 'completedAt'>) => {
+    setAppState(prev => {
+      const newAttempt: QuizAttempt = {
+        ...attempt,
+        completedAt: Date.now(),
+      };
+      return {
+        ...prev,
+        quizAttempts: [...(prev.quizAttempts || []), newAttempt],
+      };
+    });
+  }, [setAppState]);
+
+  const addStudyTime = useCallback((seconds: number) => {
+    setAppState(prev => ({
+      ...prev,
+      totalStudyTimeSeconds: (prev.totalStudyTimeSeconds || 0) + seconds,
+    }));
+  }, [setAppState]);
+
   const value: AppContextType = {
     ...appState,
+    vocabularyProgress: appState.vocabularyProgress || {},
+    streak: appState.streak || 0,
+    lastActiveDate: appState.lastActiveDate || null,
+    quizAttempts: appState.quizAttempts || [],
+    totalStudyTimeSeconds: appState.totalStudyTimeSeconds || 0,
     setLanguage,
     setTheme,
     setFontSize,
@@ -110,6 +209,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     curriculum: curriculumData,
     findLesson,
     setApiKeyStatus,
+    updateVocabStatus,
+    recordQuizAttempt,
+    addStudyTime,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

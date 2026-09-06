@@ -4,13 +4,15 @@ import Dashboard from './components/Dashboard';
 import LessonView from './components/LessonView';
 import SettingsView from './components/SettingsView';
 import GuideView from './components/GuideView';
+import { ReviewView } from './components/ReviewView';
 import { useAppContext } from './contexts/AppContext';
 import { GoogleGenAI } from '@google/genai';
 import AssistiveTouch from './components/AssistiveTouch';
+import type { View } from './types';
 
 const App: React.FC = () => {
     const { selectedLessonId, isSidebarOpen, toggleSidebar, apiKeyStatus, setApiKeyStatus, theme, fontSize, fontWeight } = useAppContext();
-    const [view, setView] = useState<'learn' | 'settings' | 'guide'>('learn');
+    const [view, setView] = useState<View>('learn');
 
     useEffect(() => {
         const root = document.documentElement;
@@ -62,6 +64,8 @@ const App: React.FC = () => {
                 return <SettingsView setView={setView}/>;
             case 'guide':
                 return <GuideView setView={setView}/>;
+            case 'review':
+                return <ReviewView />;
             case 'learn':
             default:
                 if (selectedLessonId) {
