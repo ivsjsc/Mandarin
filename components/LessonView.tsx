@@ -6,7 +6,7 @@ import Tabs from './Tabs';
 import { TranslatedText, Lesson } from '../types';
 import { SparklesIcon } from './icons/Icons';
 import AIAssistant from './AIAssistant';
-
+import { ExerciseEngine } from './ExerciseEngine';
 
 interface LessonViewProps {
   lessonId: number;
@@ -18,7 +18,6 @@ function getLocalizedText(textObj: TranslatedText | { en: string[], vi: string[]
     }
     return (textObj as any)?.en;
 }
-
 
 const LessonView: React.FC<LessonViewProps> = ({ lessonId }) => {
     const { findLesson, language, isLessonCompleted, toggleLessonComplete, apiKeyStatus, toggleSidebar } = useAppContext();
@@ -85,10 +84,15 @@ const LessonView: React.FC<LessonViewProps> = ({ lessonId }) => {
       </div>
     );
 
+    const exerciseContent = (
+      <ExerciseEngine lesson={lesson} />
+    );
+
     const tabs = [
         { label: language === 'vi' ? 'Mục tiêu' : 'Aims', content: aimsContent },
         { label: language === 'vi' ? 'Từ vựng' : 'Vocabulary', content: vocabularyContent },
         { label: language === 'vi' ? 'Ngữ pháp' : 'Grammar', content: grammarContent },
+        { label: language === 'vi' ? 'Luyện tập & Quiz' : 'Practice & Quiz', content: exerciseContent },
         { label: language === 'vi' ? 'Hoạt động' : 'Activities', content: activitiesContent },
     ];
     

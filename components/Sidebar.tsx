@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../contexts/AppContext';
-import { BookOpenIcon, CheckCircleIcon, ChevronRightIcon, CogIcon, XIcon, InformationCircleIcon } from './icons/Icons';
-import type { Lesson, Unit, HSKLevel, TranslatedText } from '../types';
+import { BookOpenIcon, CheckCircleIcon, ChevronRightIcon, CogIcon, XIcon, InformationCircleIcon, RefreshIcon } from './icons/Icons';
+import type { Lesson, Unit, HSKLevel, TranslatedText, View } from '../types';
 
 interface SidebarProps {
-  currentView: string;
-  onSetView: (view: 'learn' | 'settings' | 'guide') => void;
+  currentView: View;
+  onSetView: (view: View) => void;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -63,11 +63,19 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onSetView, isOpen, onClo
                     <div className="space-y-1">
                         <NavItem
                             icon={<BookOpenIcon />}
-                            label={language === 'vi' ? 'Học' : 'Learn'}
+                            label={language === 'vi' ? 'Học tập' : 'Learn'}
                             isActive={currentView === 'learn'}
                             onClick={() => {
                                 selectLesson(null);
                                 onSetView('learn');
+                            }}
+                        />
+                        <NavItem
+                            icon={<RefreshIcon className="h-5 w-5" />}
+                            label={language === 'vi' ? 'Ôn tập SRS' : 'SRS Review'}
+                            isActive={currentView === 'review'}
+                            onClick={() => {
+                                onSetView('review');
                             }}
                         />
                     </div>
