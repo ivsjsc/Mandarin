@@ -1,20 +1,15 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Mandarin · Chinese practice
 
-# Run and deploy your AI Studio app
+Study a lesson, work through exercises and return to difficult items for review. AI-assisted practice is an optional path for trying new prompts.
 
-This contains everything you need to run your app locally.
+## Follow a learning session
 
-View your app in AI Studio: https://ai.studio/apps/drive/1hc1LET8fof82jo3ER-_TOmIfCmN5zvd2
+[Lesson view](components/LessonView.tsx) → [Exercise engine](components/ExerciseEngine.tsx) → [AI practice](components/AIPracticeView.tsx)
 
-## Run Locally
+The [Gemini integration](services/geminiService.ts) handles model requests. Review generated answers before using them as teaching material.
 
-**Prerequisites:**  Node.js
+## Local development
 
+Use Node.js and npm. Run `npm ci`, then `npm run dev`. Run `npm run build` and `npm run preview` to check the production bundle locally.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The original AI Studio setup uses `GEMINI_API_KEY` in an untracked `.env.local`. Treat values bundled into a browser app as public. Use a server-side gateway for deployed AI requests and keep credentials out of Git.
